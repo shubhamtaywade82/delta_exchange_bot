@@ -77,6 +77,8 @@ jobs:
 
       - name: Gitleaks
         uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -106,9 +108,11 @@ jobs:
           failure-threshold: error
 
   dependency-review:
+    # actions/dependency-review-action fails with 403 Forbidden unless GitHub Dependency Graph is enabled
+    # under Settings > Code security. Set repository variable DEPENDENCY_GRAPH_ENABLED=true once enabled.
     name: Dependency review (PRs)
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && vars.DEPENDENCY_GRAPH_ENABLED == 'true'
     permissions:
       contents: read
       pull-requests: read
