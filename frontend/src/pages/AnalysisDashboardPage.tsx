@@ -760,9 +760,15 @@ const AnalysisDashboardPage: React.FC = () => {
   }, [selectedSymbol]);
 
   useEffect(() => {
-    fetchData();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void fetchData();
+    });
     const id = setInterval(() => fetchData({ silent: true }), 30_000);
-    return () => clearInterval(id);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
   }, [fetchData]);
 
   return (
