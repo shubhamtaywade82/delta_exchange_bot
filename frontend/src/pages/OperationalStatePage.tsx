@@ -36,9 +36,15 @@ const OperationalStatePage: React.FC = () => {
   }, [todayLocal]);
 
   useEffect(() => {
-    void load();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void load();
+    });
     const interval = setInterval(() => void load(), 5000);
-    return () => clearInterval(interval);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, [load]);
 
   const setPaperRiskOverride = async (enabled: boolean) => {

@@ -41,10 +41,6 @@ const CatalogPage: React.FC = () => {
   const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
   const [analysisData, setAnalysisData] = useState<AnalysisSymbolRow[]>([]);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -70,6 +66,16 @@ const CatalogPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void fetchData();
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLeverageChange = (symbol: string, val: string) => {
     const num = parseInt(val) || 1;

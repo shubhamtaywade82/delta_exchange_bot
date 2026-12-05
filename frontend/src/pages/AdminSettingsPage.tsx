@@ -8,6 +8,8 @@ type SettingWidget = 'toggle' | 'select' | 'number' | 'text' | 'password';
 
 interface SettingUi {
   widget: SettingWidget;
+  label?: string | null;
+  description?: string | null;
   options?: Array<{ value: string; label: string }>;
   value_kind?: 'integer' | 'float';
   min?: number | null;
@@ -214,7 +216,13 @@ const AdminSettingsPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void loadData();
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const hasChanges = useMemo(() => {
