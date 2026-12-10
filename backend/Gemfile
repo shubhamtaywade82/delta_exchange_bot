@@ -66,4 +66,4 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 end
 
-gem "ollama-client", "~> 1.1.0"
+gem "ollama-client", "~> 1.4.0"
